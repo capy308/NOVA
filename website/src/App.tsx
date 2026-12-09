@@ -215,8 +215,8 @@ export default function App() {
 								viewport={viewport}
 							>
 								<AboutApp
-									githubUrl="https://github.com/SehajveerSingh2005/bloom"
-									downloadUrl="https://github.com/SehajveerSingh2005/bloom/releases/latest"
+									githubUrl="https://github.com/capy308/NOVA"
+									downloadUrl="https://github.com/capy308/NOVA/releases/latest"
 									accentColor={settings.accentColor}
 									onOpenApp={handleOpenApp}
 								/>

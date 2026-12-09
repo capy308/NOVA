@@ -39,11 +39,11 @@ instead of adding duplicates; keep the policy slugs `test-signing` and
 1. Add the predefined **GitHub.com** trusted build system to the SignPath
    organization and link it to the project.
 2. Install the [SignPath GitHub App](https://github.com/apps/signpath) for the
-   `little-systems/bloom` repository. The GitHub connector uses the app token to
+   `capy308/NOVA` repository. The GitHub connector uses the app token to
    verify the workflow and artifact, so signing requests fail without it. It is
    also required when SignPath evaluates GitHub audit logs (SCM policies with
    `enforced_from`).
-3. Verify the project repository URL is `https://github.com/little-systems/bloom`.
+3. Verify the project repository URL is `https://github.com/capy308/NOVA`.
    If the repository was transferred, this must be updated: GitHub redirects the
    old URL for browsers, but the connector reports the new one and origin
    verification compares against the project setting exactly.
