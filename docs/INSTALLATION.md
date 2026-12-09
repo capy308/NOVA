@@ -72,7 +72,7 @@ NOVA must use its own Tauri updater signing key. Before publishing updater
 artifacts, generate a signing key locally with the Tauri CLI, put its public
 key in `src-tauri/tauri.conf.json`, and add the private key and its password
 as the repository Actions secrets `TAURI_SIGNING_PRIVATE_KEY` and
-`TAURI_SIGNING_PASSWORD`. Never commit or share the private key. Review the
+`TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Never commit or share the private key. Review the
 draft release and publish it from the GitHub Releases page when the installers
 and updater manifest are verified.
 
