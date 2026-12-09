@@ -24,6 +24,7 @@ import { initTheme } from "./theme";
 import { Onboarding } from "./components/Onboarding";
 import { createRegionSender, measureElements, type RegionRect } from "./windowRegion";
 
+
 // ─── App Volume Mixer ───────────────────────────────────────────────────────
 
 interface AudioSession {
@@ -618,7 +619,6 @@ function OverlayApp() {
 	const [mode, setMode] = useState<Mode>("idle");
 	const [updateStatus, setUpdateStatus] = useState<string>("checking");
 	const [updateProgress, setUpdateProgress] = useState(0);
-
 	// Volume state
 	const [volume, setVolume] = useState(0.5);
 	const [isMuted, setIsMuted] = useState(false);
@@ -1077,7 +1077,7 @@ function OverlayApp() {
 						exit={{ opacity: 0 }}
 						transition={{ duration: 0.3 }}
 					>
-						<img src="/bloom.png" className="update-splash-logo" alt="Bloom" />
+						<img src="/bloom.png" className="update-splash-logo" alt="NOVA" />
 						<p className="update-splash-text">
 							{updateStatus === "checking" && t("overlay.update.checking")}
 							{updateStatus === "downloading" &&

@@ -616,7 +616,6 @@ export function FeaturePreview({ tab, settings, focus }: FeaturePreviewProps) {
 				"music-mode": "music",
 				"compact-mode": "music",
 				"media-layout": "music",
-				"ambient-glow": "music",
 				"compact-glow": "music"
 			},
 			dock: {

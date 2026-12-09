@@ -91,7 +91,6 @@ export function useSettings() {
 	const [brightnessEdgeEnabled, setBrightnessEdgeEnabled] = useState(
 		() => localStorage.getItem("bloom-brightness-edge-enabled") !== "false"
 	);
-	const [mediaAmbienceEnabled, setMediaAmbienceEnabled] = useState(true);
 	const [mediaCompactGlowEnabled, setMediaCompactGlowEnabled] = useState(true);
 	const [mediaLayout, setMediaLayout] = useState<"classic" | "compact">(
 		() => (localStorage.getItem("bloom-media-layout") as "classic" | "compact") || "classic"
@@ -252,7 +251,6 @@ export function useSettings() {
 			apply(getVal("bloom-shelf-persist"), setShelfPersist, readBool);
 			apply(getVal("bloom-volume-overlay-enabled"), setVolumeOverlayEnabled, readBool);
 			apply(getVal("bloom-brightness-overlay-enabled"), setBrightnessOverlayEnabled, readBool);
-			apply(getVal("bloom-media-ambience-enabled"), setMediaAmbienceEnabled, readBool);
 			apply(getVal("bloom-media-compact-glow-enabled"), setMediaCompactGlowEnabled, readBool);
 			apply(getVal("bloom-corners-enabled"), setCornersEnabled, readBool);
 			setEdgeShineEnabled(getVal("bloom-edge-shine-enabled") !== "false");
@@ -439,7 +437,6 @@ export function useSettings() {
 		"bloom-notch-remember-panel": setNotchRememberPanel,
 		"bloom-notch-default-panel": (v: unknown) => setNotchDefaultPanel(asPanelChoice(v)),
 		"bloom-music-compact-notch": setMusicCompactNotch,
-		"bloom-media-ambience-enabled": setMediaAmbienceEnabled,
 		"bloom-media-compact-glow-enabled": setMediaCompactGlowEnabled,
 		"bloom-media-layout": setMediaLayout,
 		"bloom-corners-enabled": setCornersEnabled,
@@ -691,12 +688,6 @@ export function useSettings() {
 		const next = !brightnessEdgeEnabled;
 		setBrightnessEdgeEnabled(next);
 		saveSetting("bloom-brightness-edge-enabled", String(next));
-	};
-
-	const toggleAmbience = () => {
-		const next = !mediaAmbienceEnabled;
-		setMediaAmbienceEnabled(next);
-		saveSetting("bloom-media-ambience-enabled", String(next));
 	};
 
 	const toggleCompactGlow = () => {
@@ -1106,8 +1097,6 @@ export function useSettings() {
 		toggleShelfPersist,
 		mediaLayout,
 		toggleMediaLayout,
-		mediaAmbienceEnabled,
-		toggleAmbience,
 		mediaCompactGlowEnabled,
 		toggleCompactGlow,
 

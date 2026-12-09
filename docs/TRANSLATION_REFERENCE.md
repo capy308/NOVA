@@ -113,6 +113,16 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `settings.appearance.saturationDesc` | Adjust theme color vibrancy ({{percent}}%) |
 | `settings.appearance.brightness` | Background Brightness |
 | `settings.appearance.brightnessDesc` | Adjust background lightness ({{percent}}%) |
+| `settings.appearance.wallpaper` | Desktop wallpaper |
+| `settings.appearance.wallpaperDesc` | Choose a local image or looping video. Bloom stores a copy and shows it behind desktop windows on the primary display. |
+| `settings.appearance.wallpaperError` | Could not apply the wallpaper. Check the app logs for details. |
+| `settings.appearance.wallpaperFiles` | Wallpaper image or video |
+| `settings.appearance.wallpaperChoose` | Choose |
+| `settings.appearance.wallpaperApply` | Apply |
+| `settings.appearance.wallpaperCancel` | Discard preview |
+| `settings.appearance.wallpaperPreviewing` | Previewing {{name}} |
+| `settings.appearance.wallpaperClear` | Turn off wallpaper |
+| `settings.appearance.wallpaperSelected` | Wallpaper selected |
 | `settings.appearance.corners` | Screen Corners |
 | `settings.appearance.cornersDesc` | Rounded top edges |
 | `settings.appearance.scale` | UI &amp; Font Scale |
@@ -165,8 +175,6 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `settings.notch.compactDesc` | Show visualizer &amp; artwork when collapsed |
 | `settings.notch.mediaLayout` | Media Layout |
 | `settings.notch.mediaLayoutDesc` | Choose expanded player style |
-| `settings.notch.ambience` | Ambient Glow |
-| `settings.notch.ambienceDesc` | Colored glow behind expanded album art |
 | `settings.notch.compactGlow` | Compact Glow |
 | `settings.notch.compactGlowDesc` | Glow around collapsed thumbnail |
 | `settings.notch.weather` | Weather Status |
@@ -203,9 +211,8 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | Reference key | English text |
 | --- | --- |
 | `settings.about.version` | Version {{version}} |
-| `settings.about.madeWith` | Made with |
-| `settings.about.by` | by |
-| `settings.about.authorTitle` | sehaz on GitHub |
+| `settings.about.madeBy` | Made by |
+| `settings.about.authorTitle` | capy308 on GitHub |
 | `settings.about.checking` | Checking... |
 | `settings.about.available` | Update Available (v{{version}}) |
 | `settings.about.upToDate` | Bloom is up to date |
@@ -309,6 +316,11 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `notch.music.artAlt` | Art |
 | `notch.music.volume` | Volume |
 | `notch.music.audioOutput` | Audio Output |
+| `notch.music.lyrics` | Lyrics |
+| `notch.music.backToPlayer` | Back to player |
+| `notch.music.lyricsLoading` | Loading synchronized lyrics... |
+| `notch.music.lyricsNotFound` | No synchronized lyrics found |
+| `notch.music.lyricsUnavailable` | Lyrics service unavailable |
 
 ## Notch → Calendar and timer
 
@@ -646,8 +658,8 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 
 | Reference key | English text |
 | --- | --- |
-| `ui.aboutTab.bloomLogo` | Bloom Logo |
-| `ui.aboutTab.sehaz` | sehaz |
+| `ui.aboutTab.novaLogo` | NOVA Logo |
+| `ui.aboutTab.capy308` | capy308 |
 | `ui.aboutTab.exportFailedTryAgain` | Export failed. Try again. |
 | `ui.aboutTab.importFailedCheckTheFileAndTryAgain` | Import failed. Check the file and try again. |
 

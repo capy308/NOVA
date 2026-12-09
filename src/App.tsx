@@ -43,6 +43,12 @@ import { deviceLookFor } from "./devices/deviceLooks";
 import type { BudLevel, BudsBattery } from "./devices/connectedDevices";
 import { ConnectedDevicesPanel } from "./components/ConnectedDevicesPanel";
 import { Calendar, calendarRows } from "./components/Calendar";
+import {
+	getSyncedLyrics,
+	parseTimedLyrics,
+	TimedLyricsCache,
+	type TimedLyricLine
+} from "./lyrics";
 import { useConnectedDevices } from "./hooks/useConnectedDevices";
 import { isWiredAudio, usbArtFor, usbDisplayName, type UsbIdentity } from "./devices/usbArtFor";
 import type { DeviceArtKey } from "./devices/art";
@@ -52,6 +58,7 @@ import {
 	HardDrive,
 	ArrowUpDown,
 	BellRing,
+	Captions,
 	Play,
 	Pause,
 	RotateCcw,
@@ -84,6 +91,7 @@ import {
  */
 type NotchPanel = "calendar" | "command-center" | "devices";
 const NOTCH_PANELS: readonly NotchPanel[] = ["calendar", "command-center", "devices"];
+const lyricsCache = new TimedLyricsCache();
 const asNotchPanel = (value: unknown): NotchPanel | null =>
 	NOTCH_PANELS.includes(value as NotchPanel) ? (value as NotchPanel) : null;
 
@@ -623,6 +631,12 @@ function App() {
 		return initTheme();
 	}, []);
 
+	useEffect(() => {
+		invoke("show_wallpaper").catch((error) =>
+			console.error("Could not restore the saved Bloom wallpaper:", error)
+		);
+	}, []);
+
 	const [time, setTime] = useState("");
 	const [isHovered, setIsHovered] = useState(false);
 	// Expanded into a panel by a click. Hover alone only peeks.
@@ -717,6 +731,11 @@ function App() {
 		is_playing: false,
 		has_media: false
 	});
+	const [lyricsOpen, setLyricsOpen] = useState(false);
+	const [lyricsLoading, setLyricsLoading] = useState(false);
+	const [lyricsError, setLyricsError] = useState<"missing" | "unavailable" | null>(null);
+	const [lyricsLines, setLyricsLines] = useState<TimedLyricLine[]>([]);
+	const [lyricsPositionMs, setLyricsPositionMs] = useState(0);
 	const [albumArtUrl, setAlbumArtUrl] = useState<string | null>(null);
 	const [albumArtKey, setAlbumArtKey] = useState(0);
 	const [volume, setVolume] = useState(0.5);
@@ -1136,9 +1155,6 @@ function App() {
 	const [settingsAlbumArtEnabled, setSettingsAlbumArtEnabled] = useState(
 		() => localStorage.getItem("bloom-media-album-art-enabled") !== "false"
 	);
-	const [settingsAmbienceEnabled, setSettingsAmbienceEnabled] = useState(
-		() => localStorage.getItem("bloom-media-ambience-enabled") !== "false"
-	);
 	const [settingsCompactGlowEnabled, setSettingsCompactGlowEnabled] = useState(
 		() => localStorage.getItem("bloom-media-compact-glow-enabled") !== "false"
 	);
@@ -1200,7 +1216,6 @@ function App() {
 					getVal("bloom-media-visualizer-enabled") ?? getVal("bloom-visualizer-enabled", "true");
 				setSettingsVisualizerEnabled(viz !== "false");
 				setSettingsAlbumArtEnabled(getVal("bloom-media-album-art-enabled", "true") !== "false");
-				setSettingsAmbienceEnabled(getVal("bloom-media-ambience-enabled", "true") !== "false");
 				setSettingsCompactGlowEnabled(
 					getVal("bloom-media-compact-glow-enabled", "true") !== "false"
 				);
@@ -1314,7 +1329,6 @@ function App() {
 			"bloom-media-visualizer-enabled": setSettingsVisualizerEnabled,
 			"bloom-visualizer-enabled": setSettingsVisualizerEnabled,
 			"bloom-media-album-art-enabled": setSettingsAlbumArtEnabled,
-			"bloom-media-ambience-enabled": setSettingsAmbienceEnabled,
 			"bloom-media-compact-glow-enabled": setSettingsCompactGlowEnabled,
 			"bloom-media-layout": setMediaLayout,
 			"bloom-corners-enabled": setSettingsCornersEnabled,
@@ -3140,6 +3154,122 @@ function App() {
 		(!musicActivityVisible || !settingsMusicCompactNotch);
 	const showCompactMusicIcons = isMusicMode || showMusicOnStatusHover;
 
+	useEffect(() => {
+		if (!lyricsOpen || !isOpen || !isMusicMode) {
+			setLyricsLoading(false);
+			setLyricsError(null);
+			setLyricsLines([]);
+			return;
+		}
+		if (!mediaInfo.title.trim() || !mediaInfo.artist.trim()) {
+			setLyricsLoading(false);
+			setLyricsError("missing");
+			setLyricsLines([]);
+			return;
+		}
+
+		const durationSeconds =
+			mediaInfo.duration_ms && mediaInfo.duration_ms > 0
+				? Math.round(mediaInfo.duration_ms / 1000)
+				: null;
+		const validDuration =
+			durationSeconds !== null && durationSeconds >= 1 && durationSeconds <= 3600
+				? durationSeconds
+				: null;
+		const cacheKey = JSON.stringify([
+			mediaInfo.artist.trim().toLowerCase(),
+			mediaInfo.title.trim().toLowerCase(),
+			validDuration
+		]);
+		const cachedLyrics = lyricsCache.get(cacheKey);
+		if (cachedLyrics !== undefined) {
+			setLyricsLines(cachedLyrics);
+			setLyricsError(cachedLyrics.length === 0 ? "missing" : null);
+			setLyricsLoading(false);
+			return;
+		}
+
+		const controller = new AbortController();
+		setLyricsLoading(true);
+		setLyricsError(null);
+		setLyricsLines([]);
+
+		const query = new URLSearchParams({
+			artist_name: mediaInfo.artist,
+			track_name: mediaInfo.title
+		});
+		if (validDuration !== null) query.set("duration", String(validDuration));
+
+		fetch(`https://lrclib.net/api/get?${query}`, {
+			headers: { "Lrclib-Client": "Bloom (https://github.com/little-systems/bloom)" },
+			cache: "no-store",
+			referrerPolicy: "no-referrer",
+			signal: controller.signal
+		})
+			.then(async (response) => {
+				if (response.status === 404) return null;
+				if (!response.ok) throw new Error(`LRCLIB returned HTTP ${response.status}`);
+				return getSyncedLyrics(await response.json());
+			})
+			.then((lyrics) => {
+				if (controller.signal.aborted) return;
+				if (!lyrics) {
+					lyricsCache.set(cacheKey, []);
+					setLyricsError("missing");
+					return;
+				}
+				const parsedLyrics = parseTimedLyrics(lyrics);
+				if (parsedLyrics.length === 0) {
+					lyricsCache.set(cacheKey, []);
+					setLyricsError("missing");
+					return;
+				}
+				lyricsCache.set(cacheKey, parsedLyrics);
+				setLyricsLines(parsedLyrics);
+			})
+			.catch((error: unknown) => {
+				if (controller.signal.aborted) return;
+				console.error("LRCLIB lyrics lookup failed", error);
+				setLyricsError("unavailable");
+			})
+			.finally(() => {
+				if (!controller.signal.aborted) setLyricsLoading(false);
+			});
+
+		return () => controller.abort();
+	}, [
+		lyricsOpen,
+		isOpen,
+		isMusicMode,
+		mediaInfo.title,
+		mediaInfo.artist,
+		mediaInfo.duration_ms
+	]);
+
+	useEffect(() => {
+		if (!lyricsOpen) return;
+		const updatePosition = () => {
+			const position = (mediaInfo.position_ms ?? 0) +
+				(isPlaying && mediaInfo.position_updated_at
+					? Math.max(0, Date.now() - mediaInfo.position_updated_at)
+					: 0);
+			setLyricsPositionMs(
+				Math.min(position, mediaInfo.duration_ms && mediaInfo.duration_ms > 0
+					? mediaInfo.duration_ms
+					: Number.POSITIVE_INFINITY)
+			);
+		};
+		updatePosition();
+		const timer = window.setInterval(updatePosition, 250);
+		return () => window.clearInterval(timer);
+	}, [
+		lyricsOpen,
+		isPlaying,
+		mediaInfo.position_ms,
+		mediaInfo.position_updated_at,
+		mediaInfo.duration_ms
+	]);
+
 	// The 24-hour clock is ~16px narrower than the 12-hour one.
 	const clock24hTrim = timeFormat24h ? 16 : 0;
 
@@ -3160,7 +3290,10 @@ function App() {
 			const totalWidgets = statusWidgets.left.length + statusWidgets.right.length;
 			return Math.max(Math.min(200 + totalWidgets * 50, 380) - clock24hTrim, statusFitWidth);
 		}
-		if (isMusicMode && isOpen) return mediaLayout === "compact" ? 300 : 340;
+		if (isMusicMode && isOpen) {
+			if (lyricsOpen) return 380;
+			return mediaLayout === "compact" ? 300 : 340;
+		}
 		if ((showPowerPulse || showLowBatteryPulse || showUpdatePulse) && !isHovered) return 200;
 
 		let w = 140 - clock24hTrim;
@@ -3200,6 +3333,7 @@ function App() {
 		if (bloomMode === "wifi" || bloomMode === "bluetooth") return 300;
 		if (bloomMode === "status") return 36;
 		if (isMusicMode && isOpen) {
+			if (lyricsOpen) return 176;
 			const hasProgressBar = (mediaInfo.duration_ms ?? 0) > 0;
 			let h = mediaLayout === "compact" ? (hasProgressBar ? 132 : 116) : 120;
 			if (mediaLayout === "compact") {
@@ -3215,6 +3349,10 @@ function App() {
 	// directly from the collapsed pill or a live activity.
 	const showPanelArrows =
 		isOpen && asNotchPanel(bloomMode) !== null && NOTCH_PANELS.filter(panelAvailable).length > 1;
+	const activeLyricIndex = lyricsLines.reduce(
+		(activeIndex, line, index) => (line.timeMs <= lyricsPositionMs ? index : activeIndex),
+		-1
+	);
 
 	// Close compact media player expansions when notch is unhovered or mode changes
 	useEffect(() => {
@@ -3346,30 +3484,7 @@ function App() {
 						reflective={edgeShineEnabled}
 						resolutionScale={scale}
 					/>
-					<AnimatePresence>
-						{isMusicMode && settingsAmbienceEnabled && albumArtUrl && isOpen && !isCalendarMode && (
-							<motion.div
-								className="notch-ambient-glow"
-								initial={{ opacity: 0 }}
-								animate={{ opacity: 1 }}
-								exit={{ opacity: 0 }}
-								transition={{ duration: 0.15 }}
-							>
-								<AnimatePresence mode="wait">
-									<motion.img
-										key={albumArtUrl}
-										src={albumArtUrl}
-										alt=""
-										draggable={false}
-										initial={{ opacity: 0, scale: 1.1 }}
-										animate={{ opacity: 1, scale: 1.8 }}
-										exit={{ opacity: 0 }}
-										transition={{ duration: 0.3 }}
-									/>
-								</AnimatePresence>
-							</motion.div>
-						)}
-					</AnimatePresence>
+
 					<AnimatePresence mode="wait">
 						{isExpanded && (
 							<motion.div
@@ -3399,7 +3514,63 @@ function App() {
 											exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.1 } }}
 											transition={{ type: "spring", stiffness: 500, damping: 30 }}
 										>
-											{mediaLayout === "compact" ? (
+											{lyricsOpen ? (
+												<div className="notch-lyrics-view">
+													<div className="notch-lyrics-header">
+														<button
+															type="button"
+															className="notch-lyrics-back"
+															onClick={(event) => {
+																event.stopPropagation();
+																setLyricsOpen(false);
+															}}
+															aria-label={t("notch.music.backToPlayer")}
+															title={t("notch.music.backToPlayer")}
+														>
+															<ChevronLeft size={18} />
+														</button>
+														<div className="notch-lyrics-track">
+															<span>{t("notch.music.lyrics")}</span>
+															<span>{mediaInfo.title} · {mediaInfo.artist}</span>
+														</div>
+													</div>
+													<div className="notch-lyrics-content" aria-live="polite">
+														{lyricsLoading ? (
+															<span className="notch-lyrics-message">
+																{t("notch.music.lyricsLoading")}
+															</span>
+														) : lyricsError === "missing" ? (
+															<span className="notch-lyrics-message">
+																{t("notch.music.lyricsNotFound")}
+															</span>
+														) : lyricsError === "unavailable" ? (
+															<span className="notch-lyrics-message">
+																{t("notch.music.lyricsUnavailable")}
+															</span>
+														) : lyricsLines.length > 0 ? (
+															<>
+																<span className="notch-lyrics-neighbor">
+																	{activeLyricIndex > 0
+																		? lyricsLines[activeLyricIndex - 1]?.text
+																		: ""}
+																</span>
+																<motion.span
+																	key={Math.max(0, activeLyricIndex)}
+																	className="notch-lyrics-current"
+																	initial={{ opacity: 0, y: 8 }}
+																	animate={{ opacity: 1, y: 0 }}
+																	transition={{ duration: 0.18 }}
+																>
+																	{lyricsLines[Math.max(0, activeLyricIndex)]?.text}
+																</motion.span>
+																<span className="notch-lyrics-neighbor">
+																	{lyricsLines[Math.max(0, activeLyricIndex) + 1]?.text ?? ""}
+																</span>
+															</>
+														) : null}
+													</div>
+												</div>
+											) : mediaLayout === "compact" ? (
 												<CompactMediaPlayer
 													mediaInfo={mediaInfo}
 													albumArtUrl={albumArtUrl}
@@ -3416,6 +3587,8 @@ function App() {
 													nextBack={nextBack}
 													onAnimatePrev={animatePrev}
 													onAnimateNext={animateNext}
+													onLyrics={() => setLyricsOpen(true)}
+													lyricsOpen={lyricsOpen}
 													onLayoutChange={(layout) => {
 														setMediaLayout(layout);
 														localStorage.setItem("bloom-media-layout", layout);
@@ -3501,6 +3674,18 @@ function App() {
 																	title={t("notch.music.audioOutput")}
 																>
 																	<HeadphonesIcon size={20} style={{ opacity: 0.5 }} />
+																</motion.button>
+																<motion.button
+																	className="classic-audio-output-btn"
+																	onClick={(event) => {
+																		event.stopPropagation();
+																		setLyricsOpen(true);
+																	}}
+																	whileTap={{ scale: 0.9 }}
+																	title={t("notch.music.lyrics")}
+																	aria-label={t("notch.music.lyrics")}
+																>
+																	<Captions size={18} />
 																</motion.button>
 															</div>
 														</div>

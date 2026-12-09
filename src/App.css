@@ -1476,49 +1476,6 @@ img {
 	filter: blur(1px);
 }
 
-/* Ambient Glow Behind Notch content */
-.notch-ambient-glow {
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	overflow: hidden;
-	pointer-events: none;
-	z-index: 0;
-	border-radius: 0 0 18px 18px;
-}
-
-.notch-ambient-glow img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	filter: blur(52px) saturate(3.5) contrast(1.1) brightness(1.4);
-	transform: scale(1.8);
-	opacity: 0.85;
-	transition:
-		opacity 0.6s ease,
-		filter 0.8s ease;
-}
-
-/* Gradient overlay to smoothly fade the image to the notch's background color without using buggy WebView2 mask-image */
-.notch-ambient-glow::after {
-	content: "";
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	background: radial-gradient(
-		ellipse at center,
-		transparent 20%,
-		rgba(0, 0, 0, 0.25) 50%,
-		var(--notch-bg) 85%
-	);
-	pointer-events: none;
-	z-index: 1;
-}
-
 .main-row,
 .expanded-music-container {
 	position: relative;
@@ -2396,6 +2353,32 @@ img {
 	opacity: 0.7;
 }
 
+.cmp-lyrics-button {
+	width: 25px;
+	height: 25px;
+	padding: 0;
+	display: grid;
+	place-items: center;
+	flex-shrink: 0;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--bloom-text, rgba(255, 255, 255, 0.72));
+	opacity: 0.72;
+	cursor: pointer;
+	transition:
+		color 0.15s ease,
+		background 0.15s ease,
+		opacity 0.15s ease;
+}
+
+.cmp-lyrics-button:hover,
+.cmp-lyrics-button.active {
+	color: var(--bloom-accent, #4ce1d2);
+	background: rgba(255, 255, 255, 0.08);
+	opacity: 1;
+}
+
 /* Buttons */
 .cmp-btn {
 	background: none;
@@ -2504,6 +2487,99 @@ img {
 	top: 0;
 	left: 0;
 	margin: 0;
+}
+
+.notch-lyrics-view {
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	padding: 8px 14px;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	gap: 5px;
+	color: var(--bloom-text, white);
+}
+
+.notch-lyrics-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 28px;
+	flex-shrink: 0;
+}
+
+.notch-lyrics-back {
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	display: grid;
+	place-items: center;
+	flex-shrink: 0;
+	border: 0;
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.08);
+	color: inherit;
+	cursor: pointer;
+}
+
+.notch-lyrics-track {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	line-height: 1.15;
+}
+
+.notch-lyrics-track span:first-child {
+	font-size: 11px;
+	font-weight: 600;
+	opacity: 0.72;
+}
+
+.notch-lyrics-track span:last-child {
+	overflow: hidden;
+	font-size: 10px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	opacity: 0.5;
+}
+
+.notch-lyrics-content {
+	min-height: 0;
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	overflow: hidden;
+	text-align: center;
+}
+
+.notch-lyrics-neighbor {
+	width: 100%;
+	overflow: hidden;
+	color: var(--bloom-text-muted, rgba(255, 255, 255, 0.5));
+	font-size: 11px;
+	line-height: 1.25;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.notch-lyrics-current {
+	width: 100%;
+	overflow: hidden;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.25;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.notch-lyrics-message {
+	color: var(--bloom-text-muted, rgba(255, 255, 255, 0.58));
+	font-size: 12px;
+	text-align: center;
 }
 
 .cmp-seek::-webkit-slider-thumb {

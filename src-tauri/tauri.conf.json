@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "bloom",
+  "productName": "NOVA",
   "version": "3.10.2",
   "identifier": "com.sehaz.bloom",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "bloom",
+        "title": "NOVA",
         "width": 1920,
         "height": 420,
         "x": 0,
@@ -54,6 +54,28 @@
         "center": true
       },
       {
+        "label": "wallpaper",
+        "create": false,
+        "title": "NOVA Wallpaper",
+        "url": "wallpaper.html",
+        "width": 1920,
+        "height": 1080,
+        "decorations": false,
+        "transparent": false,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "closable": false,
+        "alwaysOnTop": false,
+        "alwaysOnBottom": true,
+        "visibleOnAllWorkspaces": true,
+        "focus": false,
+        "skipTaskbar": true,
+        "shadow": false,
+        "visible": false,
+        "dragDropEnabled": false
+      },
+      {
         "label": "overlay",
         "title": "Overlay",
         "url": "overlay.html",
@@ -76,7 +98,7 @@
       },
       {
         "label": "dock",
-        "title": "Bloom Dock",
+        "title": "NOVA Dock",
         "url": "dock.html",
         "width": 1920,
         "height": 600,
@@ -97,18 +119,22 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' ipc: http://ipc.localhost https://api.open-meteo.com https://geocoding-api.open-meteo.com https://ipapi.co http://ip-api.com https://bloom.sehaz.space"
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["$APPDATA/com.sehaz.bloom/wallpapers/**"]
+      },
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: asset:; media-src 'self' asset: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' ipc: http://ipc.localhost https://api.open-meteo.com https://geocoding-api.open-meteo.com https://ipapi.co http://ip-api.com https://bloom.sehaz.space https://lrclib.net"
     }
   },
   "bundle": {
     "active": true,
     "createUpdaterArtifacts": true,
     "targets": "all",
-    "publisher": "Sehajveer Singh",
+    "publisher": "capy308",
     "copyright": "Copyright © 2026 Sehajveer Singh",
     "category": "Utility",
-    "shortDescription": "A notch and dock for Windows",
-    "longDescription": "Bloom replaces the Windows taskbar with a dock and adds a notch for media, quick controls and status.",
+    "shortDescription": "A customizable notch and dock for Windows",
+    "longDescription": "NOVA replaces the Windows taskbar with a customizable dock and adds a notch for media, quick controls, and status.",
     "windows": {
       "webviewInstallMode": {
         "type": "embedBootstrapper"
@@ -126,7 +152,7 @@
     "updater": {
       "active": true,
       "endpoints": [
-        "https://github.com/SehajveerSingh2005/bloom/releases/latest/download/latest.json"
+        "https://github.com/capy308/NOVA/releases/latest/download/latest.json"
       ],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQzQTAzNTlBRUFFODRFMDUKUldRRlR1anFtaldnUThWRExWQ2ZDVmxhNGlFREFPYWZoV1BWbGdQNUxxdHpnbzZPbGh4SWxVMk0K"
     }

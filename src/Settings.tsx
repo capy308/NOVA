@@ -137,7 +137,7 @@ function SettingsApp() {
 			<div className="settings-body">
 				<div className="settings-sidebar">
 					<div className="settings-sidebar-intro">
-						<strong>Bloom</strong>
+						<strong>NOVA</strong>
 						<span>{t("ui.settings.makeItYours")}</span>
 					</div>
 					{TABS.map(({ id, icon: Icon }) => (
@@ -291,8 +291,6 @@ function SettingsApp() {
 							toggleShelfPersist={settings.toggleShelfPersist}
 							mediaLayout={settings.mediaLayout}
 							toggleMediaLayout={settings.toggleMediaLayout}
-							mediaAmbienceEnabled={settings.mediaAmbienceEnabled}
-							toggleAmbience={settings.toggleAmbience}
 							mediaCompactGlowEnabled={settings.mediaCompactGlowEnabled}
 							toggleCompactGlow={settings.toggleCompactGlow}
 							weatherEnabled={settings.weatherEnabled}

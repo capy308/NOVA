@@ -5,7 +5,7 @@
   width="72"
 />
 
-# Bloom
+# NOVA
 
 <br/>
 
@@ -19,7 +19,7 @@
 
 ---
 
-Bloom makes your Windows desktop feel alive.
+NOVA is a Windows desktop shell built around a customizable notch and dock.
 
 Every transition is a physics simulation.
 Every element responds to touch.
@@ -75,7 +75,7 @@ It feels mechanical. In a good way.
 
 A taskbar that actually moves.
 
-Bloom replaces your native Windows taskbar.
+NOVA replaces your native Windows taskbar.
 It sits at the bottom of your screen, always there when you need it.
 
 Drag to reorder.
@@ -116,62 +116,24 @@ It's fast because it has to be.
 
 ---
 
-## 🛡️ Microsoft Defender
-
-Some users may see a Microsoft Defender warning when installing Bloom.
-
-The executable was submitted directly to Microsoft for analysis. Microsoft reviewed the file and confirmed that it **does not meet their criteria for malware or potentially unwanted applications**, and **the detection has been removed**.
-
-<p align="center">
-  <img width="800" alt="Microsoft Security Intelligence" src="https://github.com/user-attachments/assets/67ddddde-9c68-4338-a0f2-c5645e416514" />
-</p>
-
-<details>
-<summary>Still seeing the detection?</summary>
-
-Your system may still have the previous Defender signature cached. Microsoft recommends updating your Defender security intelligence.
-
-Open **Command Prompt as Administrator** and run:
-
-```cmd
-cd "C:\Program Files\Windows Defender"
-MpCmdRun.exe -removedefinitions -dynamicsignatures
-MpCmdRun.exe -SignatureUpdate
-```
-
-</details>
-
 ## Get It Running
 
-**Download** the latest build from [Releases](https://github.com/SehajveerSingh2005/bloom/releases/latest).
+NOVA targets **Windows 10 22H2 and Windows 11 (x64)**. See the [installation and release guide](docs/INSTALLATION.md) for installing a release, running from source, building the `nova.exe` executable, and publishing a signed release.
 
-Or build from source:
-
-```bash
-git clone https://github.com/SehajveerSingh2005/bloom.git
-cd bloom
-bun install
-bun run tauri dev
-```
-
-You'll need [Rust](https://rustup.rs/) and [Bun](https://bun.sh/). That's it.
+The music player, dock, notch, wallpaper, and other existing desktop features remain. The music-reactive ambient lighting has been removed; there is no game library.
 
 ---
 
 ## Contributing
 
-Bloom is open source.
+NOVA is open source.
 Found a bug? Open an issue.
-Have an idea? Open a feature request first — we'll agree on the approach before you write code. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Have an idea? Open a feature request first so the approach can be agreed before implementation. See [CONTRIBUTING.md](CONTRIBUTING.md).
 Want to just say it's cool? A star goes a long way.
 
-## Keep it blooming
+## Credits and license
 
-Bloom runs on spring physics. I run on coffee.
-
-[Buy me a coffee ↗](https://buymeacoffee.com/sehaz)
-
-Licensed under [GPLv3](LICENSE).
+NOVA is based on [Bloom](https://github.com/little-systems/bloom), Copyright © Sehajveer Singh and contributors, and includes code distributed under the [GNU General Public License v3.0](LICENSE). NOVA changes and branding are maintained by [capy308](https://github.com/capy308). The ambient-lighting feature from the development branch is intentionally not part of NOVA.
 
 ---
 
@@ -183,4 +145,4 @@ Licensed under [GPLv3](LICENSE).
 
 ## Translations
 
-Help bring Bloom to your language—no coding needed. See [the translation guide](TRANSLATING.md). Partial translations are welcome; untranslated messages use English.
+Help bring NOVA to your language—no coding needed. See [the translation guide](TRANSLATING.md). Partial translations are welcome; untranslated messages use English.

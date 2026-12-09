@@ -124,8 +124,6 @@
 			"compactDesc": "Mostrar visualizador y portada al estar contraído",
 			"mediaLayout": "Diseño del reproductor",
 			"mediaLayoutDesc": "Elige el estilo del reproductor expandido",
-			"ambience": "Brillo ambiental",
-			"ambienceDesc": "Brillo de color detrás de la portada expandida",
 			"compactGlow": "Brillo compacto",
 			"compactGlowDesc": "Brillo alrededor de la miniatura contraída",
 			"weather": "Estado del clima",
@@ -153,9 +151,8 @@
 		},
 		"about": {
 			"version": "Versión {{version}}",
-			"madeWith": "Hecho con",
-			"by": "por",
-			"authorTitle": "sehaz en GitHub",
+			"madeBy": "Hecho por",
+			"authorTitle": "capy308 en GitHub",
 			"checking": "Buscando...",
 			"available": "Actualización disponible (v{{version}})",
 			"upToDate": "Bloom está actualizado",
@@ -529,8 +526,8 @@
 			"videos": "Videos"
 		},
 		"aboutTab": {
-			"bloomLogo": "Logo de Bloom",
-			"sehaz": "sehaz",
+			"novaLogo": "Logo de NOVA",
+			"capy308": "capy308",
 			"exportFailedTryAgain": "No se pudo exportar. Inténtalo de nuevo.",
 			"importFailedCheckTheFileAndTryAgain": "No se pudo importar. Revisa el archivo e inténtalo de nuevo."
 		},

@@ -76,21 +76,20 @@ export function AboutTab({
 				<img
 					src="/bloom.png"
 					className="about-logo"
-					alt={t("ui.aboutTab.bloomLogo")}
+					alt={t("ui.aboutTab.novaLogo")}
 					draggable={false}
 				/>
-				<h1 className="about-title">Bloom</h1>
+				<h1 className="about-title">NOVA</h1>
 				<p className="about-version">{t("settings.about.version", { version: appVersion })}</p>
 				<p className="about-credit">
-					{t("settings.about.madeWith")} <span className="about-heart">❤️</span>{" "}
-					{t("settings.about.by")}{" "}
+					{t("settings.about.madeBy")}{" "}
 					<button
 						className="about-author"
-						onClick={() => openUrl("https://github.com/SehajveerSingh2005")}
+						onClick={() => openUrl("https://github.com/capy308")}
 						title={t("settings.about.authorTitle")}
 					>
 						<GithubIcon size={12} />
-						<span>{t("ui.aboutTab.sehaz")}</span>
+						<span>{t("ui.aboutTab.capy308")}</span>
 					</button>
 				</p>
 			</div>

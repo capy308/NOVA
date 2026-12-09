@@ -1,4 +1,6 @@
 import { t, useTranslation } from "../i18n";
+import { useEffect, useState } from "react";
+import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import {
 	Palette,
 	Droplet,
@@ -7,7 +9,9 @@ import {
 	Sun,
 	Square,
 	Maximize2,
-	Sparkles
+	Sparkles,
+	Image as ImageIcon,
+	Trash2
 } from "lucide-react";
 import { SettingRow } from "./SettingRow";
 
@@ -49,8 +53,89 @@ export function AppearanceTab({
 	handleScaleChange
 }: AppearanceTabProps) {
 	useTranslation();
+	const [wallpaperPath, setWallpaperPath] = useState("");
+	const [wallpaperDraftPath, setWallpaperDraftPath] = useState("");
+	const [wallpaperBusy, setWallpaperBusy] = useState(false);
+	const [wallpaperError, setWallpaperError] = useState("");
+	useEffect(() => {
+		invoke<string | null>("get_wallpaper_path")
+			.then((path) => setWallpaperPath(path ?? ""))
+			.catch((error) => console.error("Could not read the saved Bloom wallpaper:", error));
+	}, []);
 	const showCustomColor = themeMode === "custom";
 	const showAdvancedSliders = themeMode === "custom" || themeMode === "adaptive";
+	const chooseWallpaper = async () => {
+		setWallpaperError("");
+		try {
+			const { open } = await import("@tauri-apps/plugin-dialog");
+			const selected = await open({
+				multiple: false,
+				filters: [
+					{
+						name: t("settings.appearance.wallpaperFiles"),
+						extensions: ["jpg", "jpeg", "png", "webp", "mp4", "webm"]
+					}
+				]
+			});
+			if (!selected || Array.isArray(selected)) return;
+
+			setWallpaperBusy(true);
+			const path = await invoke<string>("stage_wallpaper_file", { sourcePath: selected });
+			setWallpaperDraftPath(path);
+		} catch (error) {
+			console.error("Could not preview the selected Bloom wallpaper:", error);
+			setWallpaperError(t("settings.appearance.wallpaperError"));
+		} finally {
+			setWallpaperBusy(false);
+		}
+	};
+	const applyWallpaper = async () => {
+		if (!wallpaperDraftPath) return;
+		setWallpaperBusy(true);
+		setWallpaperError("");
+		try {
+			const path = await invoke<string>("apply_wallpaper_file", {
+				previewPath: wallpaperDraftPath
+			});
+			await invoke("save_setting", { key: "bloom-wallpaper-path", value: path });
+			setWallpaperPath(path);
+			setWallpaperDraftPath("");
+			await invoke("show_wallpaper");
+		} catch (error) {
+			console.error("Could not apply the selected Bloom wallpaper:", error);
+			setWallpaperError(t("settings.appearance.wallpaperError"));
+		} finally {
+			setWallpaperBusy(false);
+		}
+	};
+	const cancelWallpaperPreview = async () => {
+		setWallpaperBusy(true);
+		setWallpaperError("");
+		try {
+			await invoke("discard_wallpaper_preview");
+			setWallpaperDraftPath("");
+		} catch (error) {
+			console.error("Could not discard the Bloom wallpaper preview:", error);
+			setWallpaperError(t("settings.appearance.wallpaperError"));
+		} finally {
+			setWallpaperBusy(false);
+		}
+	};
+	const clearWallpaper = async () => {
+		setWallpaperBusy(true);
+		setWallpaperError("");
+		try {
+			await invoke("save_setting", { key: "bloom-wallpaper-path", value: "" });
+			await invoke("clear_wallpaper");
+			setWallpaperPath("");
+			setWallpaperDraftPath("");
+		} catch (error) {
+			console.error("Could not turn off the Bloom wallpaper:", error);
+			setWallpaperError(t("settings.appearance.wallpaperError"));
+		} finally {
+			setWallpaperBusy(false);
+		}
+	};
 
 	return (
 		<>
@@ -157,6 +242,88 @@ export function AppearanceTab({
 
 			<div className="setting-group-label">{t("settings.groups.display")}</div>
 			<div className="setting-group">
+				<SettingRow
+					icon={ImageIcon}
+					label={t("settings.appearance.wallpaper")}
+					desc={wallpaperDraftPath
+						? t("settings.appearance.wallpaperPreviewing", {
+								name:
+									wallpaperDraftPath.split(/[\\/]/).pop() ||
+									t("settings.appearance.wallpaperSelected")
+							})
+						: wallpaperPath
+							? wallpaperPath.split(/[\\/]/).pop() || t("settings.appearance.wallpaperSelected")
+							: t("settings.appearance.wallpaperDesc")}
+					divider
+				>
+					<div className="wallpaper-settings-actions">
+						<button
+							type="button"
+							className="onboarding-settings-launch"
+							disabled={wallpaperBusy}
+							onClick={() => void chooseWallpaper()}
+						>
+							{t("settings.appearance.wallpaperChoose")}
+						</button>
+						{wallpaperPath && !wallpaperDraftPath && (
+							<button
+								type="button"
+								className="wallpaper-clear-button"
+								aria-label={t("settings.appearance.wallpaperClear")}
+								title={t("settings.appearance.wallpaperClear")}
+								disabled={wallpaperBusy}
+								onClick={() => void clearWallpaper()}
+							>
+								<Trash2 size={14} />
+							</button>
+						)}
+					</div>
+				</SettingRow>
+				{wallpaperDraftPath && (
+					<div className="wallpaper-preview-row">
+						{["mp4", "webm"].includes(
+							wallpaperDraftPath.split(".").pop()?.toLowerCase() ?? ""
+						) ? (
+							<video
+								className="wallpaper-preview-media"
+								src={convertFileSrc(wallpaperDraftPath)}
+								autoPlay
+								muted
+								loop
+								playsInline
+							/>
+						) : (
+							<img
+								className="wallpaper-preview-media"
+								src={convertFileSrc(wallpaperDraftPath)}
+								alt=""
+							/>
+						)}
+						<button
+							type="button"
+							className="onboarding-settings-launch"
+							disabled={wallpaperBusy}
+							onClick={() => void applyWallpaper()}
+						>
+							{t("settings.appearance.wallpaperApply")}
+						</button>
+						<button
+							type="button"
+							className="wallpaper-clear-button"
+							aria-label={t("settings.appearance.wallpaperCancel")}
+							title={t("settings.appearance.wallpaperCancel")}
+							disabled={wallpaperBusy}
+							onClick={() => void cancelWallpaperPreview()}
+						>
+							<Trash2 size={14} />
+						</button>
+					</div>
+				)}
+				{wallpaperError && (
+					<p className="onboarding-settings-error" role="alert">
+						{wallpaperError}
+					</p>
+				)}
 				<SettingRow
 					previewId="edge-shine"
 					icon={Sparkles}

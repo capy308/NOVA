@@ -759,11 +759,15 @@ pub async fn open_app(app: AppHandle, app_name: String) {
 }
 
 fn is_bloom_launch_target(target: &str, identifier: &str) -> bool {
-    target == "bloom-settings"
+    target == "nova-settings"
+        || target == "bloom-settings"
         || target.eq_ignore_ascii_case(identifier)
         || std::path::Path::new(target)
             .file_name()
-            .is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case("bloom.exe"))
+            .is_some_and(|name| {
+                name.to_string_lossy().eq_ignore_ascii_case("nova.exe")
+                    || name.to_string_lossy().eq_ignore_ascii_case("bloom.exe")
+            })
 }
 
 /// Launches another instance of an app instead of focusing an existing window.
@@ -2472,6 +2476,207 @@ pub fn hide_overlay(app: AppHandle) {
     if let Some(win) = app.get_webview_window("overlay") {
         let _ = win.hide();
     }
+}
+
+fn wallpaper_extension(path: &std::path::Path) -> Result<String, String> {
+    let extension = path
+        .extension()
+        .and_then(std::ffi::OsStr::to_str)
+        .map(str::to_ascii_lowercase)
+        .ok_or_else(|| "The selected wallpaper has no file extension.".to_string())?;
+    if !["jpg", "jpeg", "png", "webp", "mp4", "webm"].contains(&extension.as_str()) {
+        return Err("Choose a JPG, PNG, WebP, MP4, or WebM file.".into());
+    }
+    Ok(extension)
+}
+
+/// Whether a file in the wallpaper folder is one of the copies Bloom owns while
+/// a selection is being staged: the preview on offer and its temporary copy.
+fn is_staged_wallpaper_copy(path: &std::path::Path) -> bool {
+    path.file_name()
+        .and_then(std::ffi::OsStr::to_str)
+        .is_some_and(|name| name.starts_with("preview.") || name.starts_with("incoming."))
+}
+
+#[tauri::command]
+pub fn stage_wallpaper_file(app: AppHandle, source_path: String) -> Result<String, String> {
+    const MAX_WALLPAPER_BYTES: u64 = 250 * 1024 * 1024;
+    let source = std::path::PathBuf::from(source_path);
+    let metadata = std::fs::metadata(&source).map_err(|error| error.to_string())?;
+    if !metadata.is_file() {
+        return Err("The selected wallpaper is not a file.".into());
+    }
+    if metadata.len() > MAX_WALLPAPER_BYTES {
+        return Err("The selected wallpaper exceeds the 250 MB limit.".into());
+    }
+    if metadata.len() == 0 {
+        return Err("The selected wallpaper file is empty.".into());
+    }
+    let extension = wallpaper_extension(&source)?;
+
+    let directory = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?
+        .join("wallpapers");
+    std::fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
+
+    let pending = directory.join(format!("preview.{extension}"));
+    let incoming = directory.join(format!("incoming.{extension}"));
+    let source = source.canonicalize().map_err(|error| error.to_string())?;
+    if source == pending.canonicalize().unwrap_or_default() {
+        return Ok(pending.to_string_lossy().into_owned());
+    }
+    std::fs::copy(&source, &incoming).map_err(|error| error.to_string())?;
+
+    // Replace only stale staging copies. The applied wallpaper (current.*)
+    // stays untouched, so choosing a file and then discarding the preview
+    // keeps the wallpaper that is already on screen.
+    for entry in std::fs::read_dir(&directory).map_err(|error| error.to_string())? {
+        let path = entry.map_err(|error| error.to_string())?.path();
+        if path != incoming && path.is_file() && is_staged_wallpaper_copy(&path) {
+            std::fs::remove_file(path).map_err(|error| error.to_string())?;
+        }
+    }
+    std::fs::rename(&incoming, &pending).map_err(|error| error.to_string())?;
+    Ok(pending.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
+pub fn apply_wallpaper_file(app: AppHandle, preview_path: String) -> Result<String, String> {
+    let directory = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?
+        .join("wallpapers")
+        .canonicalize()
+        .map_err(|error| error.to_string())?;
+    let preview = std::path::PathBuf::from(preview_path)
+        .canonicalize()
+        .map_err(|error| error.to_string())?;
+    if !preview.starts_with(&directory) || !preview.is_file() {
+        return Err("The wallpaper preview is outside Bloom's wallpaper folder.".into());
+    }
+    let extension = wallpaper_extension(&preview)?;
+    let expected_name = format!("preview.{extension}");
+    if preview.file_name().and_then(std::ffi::OsStr::to_str) != Some(expected_name.as_str()) {
+        return Err("The selected wallpaper preview is invalid.".into());
+    }
+    if let Some(window) = app.get_webview_window("wallpaper") {
+        window.destroy().map_err(|error| error.to_string())?;
+    }
+    for entry in std::fs::read_dir(&directory).map_err(|error| error.to_string())? {
+        let path = entry.map_err(|error| error.to_string())?.path();
+        if path != preview && path.is_file() {
+            std::fs::remove_file(path).map_err(|error| error.to_string())?;
+        }
+    }
+    let destination = directory.join(format!("current.{extension}"));
+    std::fs::rename(&preview, &destination).map_err(|error| error.to_string())?;
+    Ok(destination.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
+pub fn discard_wallpaper_preview(app: AppHandle) -> Result<(), String> {
+    let directory = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?
+        .join("wallpapers");
+    if !directory.exists() {
+        return Ok(());
+    }
+    for entry in std::fs::read_dir(directory).map_err(|error| error.to_string())? {
+        let path = entry.map_err(|error| error.to_string())?.path();
+        if path.is_file() && is_staged_wallpaper_copy(&path) {
+            std::fs::remove_file(path).map_err(|error| error.to_string())?;
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn get_wallpaper_path(app: AppHandle) -> Result<Option<String>, String> {
+    let Some(path) = crate::utils::get_setting_str(&app, "bloom-wallpaper-path")
+        .filter(|path| !path.trim().is_empty())
+    else {
+        return Ok(None);
+    };
+    let directory = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?
+        .join("wallpapers");
+    // No saved copy left on disk means there is nothing to restore; startup
+    // treats that as "no wallpaper" rather than an error to log every launch.
+    let Ok(directory) = directory.canonicalize() else {
+        return Ok(None);
+    };
+    let Ok(path) = std::path::PathBuf::from(path).canonicalize() else {
+        return Ok(None);
+    };
+    if !path.starts_with(&directory) {
+        return Err("The saved wallpaper path is outside Bloom's wallpaper folder.".into());
+    }
+    if !path.is_file() {
+        return Ok(None);
+    }
+    Ok(Some(path.to_string_lossy().into_owned()))
+}
+
+#[tauri::command]
+pub fn show_wallpaper(app: AppHandle) -> Result<(), String> {
+    let Some(path) = get_wallpaper_path(app.clone())? else {
+        return Ok(());
+    };
+    let config = app
+        .config()
+        .app
+        .windows
+        .iter()
+        .find(|window| window.label == "wallpaper")
+        .ok_or_else(|| "Missing wallpaper window configuration.".to_string())?;
+    let window = match app.get_webview_window("wallpaper") {
+        Some(window) => window,
+        None => tauri::WebviewWindowBuilder::from_config(&app, config)
+            .map_err(|error| error.to_string())?
+            .build()
+            .map_err(|error| error.to_string())?,
+    };
+    let monitor = window
+        .primary_monitor()
+        .map_err(|error| error.to_string())?
+        .ok_or_else(|| "No primary display is available for the wallpaper.".to_string())?;
+    let position = monitor.position();
+    let size = monitor.size();
+    window
+        .set_position(tauri::PhysicalPosition::new(position.x, position.y))
+        .map_err(|error| error.to_string())?;
+    window
+        .set_size(tauri::PhysicalSize::new(size.width, size.height))
+        .map_err(|error| error.to_string())?;
+    let hwnd = window.hwnd().map_err(|error| error.to_string())?;
+    crate::utils::set_click_through(hwnd, true);
+    window
+        .emit("wallpaper-changed", path)
+        .map_err(|error| error.to_string())?;
+    window.show().map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn clear_wallpaper(app: AppHandle) -> Result<(), String> {
+    if let Some(window) = app.get_webview_window("wallpaper") {
+        window.destroy().map_err(|error| error.to_string())?;
+    }
+    let directory = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?
+        .join("wallpapers");
+    if directory.exists() {
+        std::fs::remove_dir_all(directory).map_err(|error| error.to_string())?;
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -4418,10 +4623,12 @@ mod pwa_icon_tests {
     }
 
     #[test]
-    fn bloom_launch_targets_reuse_the_running_settings_window() {
+    fn app_launch_targets_reuse_the_running_settings_window() {
         let identifier = "com.sehaz.bloom";
         assert!(is_bloom_launch_target(identifier, identifier));
+        assert!(is_bloom_launch_target("nova-settings", identifier));
         assert!(is_bloom_launch_target("bloom-settings", identifier));
+        assert!(is_bloom_launch_target("C:\\Apps\\NOVA.exe", identifier));
         assert!(is_bloom_launch_target(
             "C:\\Users\\test\\AppData\\Local\\bloom\\bloom.exe",
             identifier
@@ -4709,4 +4916,37 @@ pub async fn activate_tray_icon(tray_id: String) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || crate::tray::interact(&tray_id, false))
         .await
         .map_err(|e| e.to_string())?
+}
+
+#[cfg(test)]
+mod wallpaper_tests {
+    use super::{is_staged_wallpaper_copy, wallpaper_extension};
+    use std::path::Path;
+
+    #[test]
+    fn wallpaper_file_types_are_allowlisted_case_insensitively() {
+        for extension in ["jpg", "jpeg", "png", "webp", "mp4", "webm"] {
+            assert_eq!(
+                wallpaper_extension(Path::new(&format!("wallpaper.{extension}"))).unwrap(),
+                extension
+            );
+        }
+        assert_eq!(
+            wallpaper_extension(Path::new("wallpaper.MP4")).unwrap(),
+            "mp4"
+        );
+        assert!(wallpaper_extension(Path::new("wallpaper.exe")).is_err());
+        assert!(wallpaper_extension(Path::new("wallpaper")).is_err());
+    }
+
+    #[test]
+    fn only_staging_copies_are_replaced() {
+        // Staging a new file may replace an earlier preview, but the wallpaper
+        // already in use has to survive until another one is applied.
+        assert!(is_staged_wallpaper_copy(Path::new("preview.jpg")));
+        assert!(is_staged_wallpaper_copy(Path::new("incoming.mp4")));
+        assert!(!is_staged_wallpaper_copy(Path::new("current.jpg")));
+        assert!(!is_staged_wallpaper_copy(Path::new("notes.txt")));
+        assert!(!is_staged_wallpaper_copy(Path::new("wallpapers")));
+    }
 }

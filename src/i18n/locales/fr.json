@@ -124,8 +124,6 @@
       "compactDesc": "Afficher le visualiseur et la pochette en mode réduit",
       "mediaLayout": "Disposition du lecteur",
       "mediaLayoutDesc": "Choisir le style du lecteur déployé",
-      "ambience": "Halo d’ambiance",
-      "ambienceDesc": "Halo coloré derrière la pochette agrandie",
       "compactGlow": "Halo compact",
       "compactGlowDesc": "Halo autour de la pochette en mode réduit",
       "weather": "Météo",
@@ -153,9 +151,8 @@
     },
     "about": {
       "version": "Version {{version}}",
-      "madeWith": "Fait avec",
-      "by": "par",
-      "authorTitle": "sehaz sur GitHub",
+      "madeBy": "Créé par",
+      "authorTitle": "capy308 sur GitHub",
       "checking": "Vérification...",
       "available": "Mise à jour disponible (v{{version}})",
       "upToDate": "Bloom est à jour",
@@ -527,7 +524,7 @@
       "videos": "Vidéos"
     },
     "aboutTab": {
-      "bloomLogo": "Logo de Bloom",
+      "novaLogo": "Logo de NOVA",
       "exportFailedTryAgain": "Échec de l’exportation. Réessayez.",
       "importFailedCheckTheFileAndTryAgain": "Échec de l’importation. Vérifiez le fichier et réessayez."
     },

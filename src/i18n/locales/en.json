@@ -78,6 +78,16 @@
 			"saturationDesc": "Adjust theme color vibrancy ({{percent}}%)",
 			"brightness": "Background Brightness",
 			"brightnessDesc": "Adjust background lightness ({{percent}}%)",
+			"wallpaper": "Desktop wallpaper",
+			"wallpaperDesc": "Choose a local image or looping video. Bloom stores a copy and shows it behind desktop windows on the primary display.",
+			"wallpaperError": "Could not apply the wallpaper. Check the app logs for details.",
+			"wallpaperFiles": "Wallpaper image or video",
+			"wallpaperChoose": "Choose",
+			"wallpaperApply": "Apply",
+			"wallpaperCancel": "Discard preview",
+			"wallpaperPreviewing": "Previewing {{name}}",
+			"wallpaperClear": "Turn off wallpaper",
+			"wallpaperSelected": "Wallpaper selected",
 			"corners": "Screen Corners",
 			"cornersDesc": "Rounded top edges",
 			"scale": "UI & Font Scale",
@@ -124,8 +134,6 @@
 			"compactDesc": "Show visualizer & artwork when collapsed",
 			"mediaLayout": "Media Layout",
 			"mediaLayoutDesc": "Choose expanded player style",
-			"ambience": "Ambient Glow",
-			"ambienceDesc": "Colored glow behind expanded album art",
 			"compactGlow": "Compact Glow",
 			"compactGlowDesc": "Glow around collapsed thumbnail",
 			"weather": "Weather Status",
@@ -153,9 +161,8 @@
 		},
 		"about": {
 			"version": "Version {{version}}",
-			"madeWith": "Made with",
-			"by": "by",
-			"authorTitle": "sehaz on GitHub",
+			"madeBy": "Made by",
+			"authorTitle": "capy308 on GitHub",
 			"checking": "Checking...",
 			"available": "Update Available (v{{version}})",
 			"upToDate": "Bloom is up to date",
@@ -235,7 +242,12 @@
 		"music": {
 			"artAlt": "Art",
 			"volume": "Volume",
-			"audioOutput": "Audio Output"
+			"audioOutput": "Audio Output",
+			"lyrics": "Lyrics",
+			"backToPlayer": "Back to player",
+			"lyricsLoading": "Loading synchronized lyrics...",
+			"lyricsNotFound": "No synchronized lyrics found",
+			"lyricsUnavailable": "Lyrics service unavailable"
 		},
 		"calendar": {
 			"start": "Start",
@@ -531,8 +543,8 @@
 			"videos": "Videos"
 		},
 		"aboutTab": {
-			"bloomLogo": "Bloom Logo",
-			"sehaz": "sehaz",
+			"novaLogo": "NOVA Logo",
+			"capy308": "capy308",
 			"exportFailedTryAgain": "Export failed. Try again.",
 			"importFailedCheckTheFileAndTryAgain": "Import failed. Check the file and try again."
 		},

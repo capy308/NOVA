@@ -6,7 +6,6 @@ import {
 	Music,
 	Minimize2,
 	LayoutList,
-	Sparkles,
 	Circle,
 	CloudSun,
 	Timer,
@@ -55,8 +54,6 @@ interface NotchTabProps {
 	toggleShelfPersist: () => void;
 	mediaLayout: "classic" | "compact";
 	toggleMediaLayout: (layout: "classic" | "compact") => void;
-	mediaAmbienceEnabled: boolean;
-	toggleAmbience: () => void;
 	mediaCompactGlowEnabled: boolean;
 	toggleCompactGlow: () => void;
 	weatherEnabled: boolean;
@@ -107,8 +104,6 @@ export function NotchTab({
 	toggleShelfPersist,
 	mediaLayout,
 	toggleMediaLayout,
-	mediaAmbienceEnabled,
-	toggleAmbience,
 	mediaCompactGlowEnabled,
 	toggleCompactGlow,
 	weatherEnabled,
@@ -363,18 +358,6 @@ export function NotchTab({
 									{t("common.mediaLayout.compact")}
 								</span>
 							</div>
-						</SettingRow>
-
-						<SettingRow
-							previewId="ambient-glow"
-							icon={Sparkles}
-							label={t("settings.notch.ambience")}
-							desc={t("settings.notch.ambienceDesc")}
-						>
-							<label className="toggle-switch">
-								<input type="checkbox" checked={mediaAmbienceEnabled} onChange={toggleAmbience} />
-								<span className="slider"></span>
-							</label>
 						</SettingRow>
 
 						<SettingRow

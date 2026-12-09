@@ -14,6 +14,7 @@ import {
 	VolumeHighIcon
 } from "./icons";
 import { t, useTranslation } from "./i18n";
+import { Captions } from "lucide-react";
 
 interface MediaInfo {
 	title: string;
@@ -44,6 +45,8 @@ interface CompactMediaPlayerProps {
 	onAnimatePrev: () => void;
 	onAnimateNext: () => void;
 	onLayoutChange: (layout: "classic" | "compact") => void;
+	onLyrics: () => void;
+	lyricsOpen: boolean;
 }
 
 const MARQUEE_SPEED = 30;
@@ -126,7 +129,9 @@ export function CompactMediaPlayer({
 	nextBack,
 	onAnimatePrev,
 	onAnimateNext,
-	onLayoutChange
+	onLayoutChange,
+	onLyrics,
+	lyricsOpen
 }: CompactMediaPlayerProps) {
 	useTranslation();
 	const seekRef = useRef<HTMLInputElement>(null);
@@ -233,6 +238,18 @@ export function CompactMediaPlayer({
 				<div className="cmp-visualizer">
 					<Visualizer isPlaying={isPlaying} bars={5} height={16} />
 				</div>
+				<button
+					type="button"
+					className={`cmp-lyrics-button ${lyricsOpen ? "active" : ""}`}
+					onClick={(event) => {
+						event.stopPropagation();
+						onLyrics();
+					}}
+					aria-label={t("notch.music.lyrics")}
+					title={t("notch.music.lyrics")}
+				>
+					<Captions size={17} />
+				</button>
 			</div>
 
 			{/* Row 2: Progress bar */}
